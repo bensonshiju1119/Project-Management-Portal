@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Cloudportal</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+        <%= yield :head %>
+  </head>
+  </head>
+
+  <body>
+  <nav class="flex justify-between items-center px-6 py-3 bg-gray-900 text-white">
+    <%= link_to "Cloud Portal", root_path, class: "font-bold" %>
+
+    <div class="flex gap-4 items-center">
+      <% if user_signed_in? %>
+        <%= link_to "Organizations", organizations_path %>
+        <span><%= current_user.name || current_user.email %></span>
+        <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "underline" %>
+      <% else %>
+        <%= link_to "Log in", new_user_session_path %>                                                                                        
+        <%= link_to "Sign up", new_user_registration_path %>
+      <% end %>
+    </div>
+  </nav>
+
+  <% if notice %>
+    <p class="bg-green-100 text-green-800 px-4 py-2"><%= notice %></p>
+  <% end %>
+  <% if alert %>
+    <p class="bg-red-100 text-red-800 px-4 py-2"><%= alert %></p>
+  <% end %>
+
+  <main class="container mx-auto mt-10 px-5">
+    <%= yield %>
+  </main>
+</body>
+</html>

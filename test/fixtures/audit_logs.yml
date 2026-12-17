@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  organization: one
+  action: MyString
+  resource_type: MyString
+  resource_id: 1
+  metadata: 
+
+two:
+  user: two
+  organization: two
+  action: MyString
+  resource_type: MyString
+  resource_id: 1
+  metadata: 
