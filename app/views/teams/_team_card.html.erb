@@ -1,0 +1,38 @@
+<% leads   = team.users.select(&:team_lead?) %>
+<% members = team.users.reject(&:team_lead?) %>
+
+<div class="bg-white border rounded-lg p-5 shadow-sm">
+  <div class="flex justify-between items-start">
+    <h2 class="text-lg font-semibold">
+      <%= link_to team.name, team, class: "text-blue-700 hover:underline" %>
+    </h2>
+    <span class="text-xs bg-gray-100 rounded px-2 py-1"><%= pluralize(team.users.size, "member") %></span>
+  </div>
+
+  <p class="text-sm text-gray-500 mt-1"><%= team.description.presence || "No description yet." %></p>
+
+  <dl class="mt-4 text-sm space-y-2">
+    <div>
+      <dt class="text-gray-500">Team Lead</dt>
+      <dd><%= leads.any? ? leads.map(&:display_name).to_sentence : "Not assigned" %></dd>
+    </div>
+    <div>
+      <dt class="text-gray-500">Developers &amp; members</dt>
+      <dd><%= members.any? ? members.map(&:display_name).to_sentence : "None yet" %></dd>
+    </div>
+  </dl>
+
+  <% if team.children.any? %>
+    <div class="mt-4 border-t pt-3">
+      <p class="text-xs uppercase text-gray-500 mb-2">Sub-groups</p>
+      <ul class="space-y-1 text-sm">
+        <% team.children.sort_by(&:name).each do |child| %>
+          <li>
+            <%= link_to child.name, child, class: "text-blue-700 hover:underline" %>
+            <span class="text-gray-500">(<%= pluralize(child.users.size, "member") %>)</span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

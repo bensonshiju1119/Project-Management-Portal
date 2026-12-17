@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_16_181310) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_17_003923) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -67,6 +67,27 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_181310) do
     t.index ["project_id"], name: "index_servers_on_project_id"
   end
 
+  create_table "team_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "team_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_id"], name: "index_team_memberships_on_team_id"
+    t.index ["user_id", "team_id"], name: "index_team_memberships_on_user_id_and_team_id", unique: true
+    t.index ["user_id"], name: "index_team_memberships_on_user_id"
+  end
+
+  create_table "teams", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.bigint "parent_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_teams_on_top_level_name", unique: true, where: "(parent_id IS NULL)"
+    t.index ["parent_id", "name"], name: "index_teams_on_parent_id_and_name", unique: true
+    t.index ["parent_id"], name: "index_teams_on_parent_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -74,11 +95,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_181310) do
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
     t.string "name"
-    t.boolean "super_admin"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["role"], name: "index_users_on_single_super_admin", unique: true, where: "(role = 3)"
   end
 
   add_foreign_key "audit_logs", "organizations"
@@ -87,4 +109,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_16_181310) do
   add_foreign_key "memberships", "users"
   add_foreign_key "projects", "organizations"
   add_foreign_key "servers", "projects"
+  add_foreign_key "team_memberships", "teams"
+  add_foreign_key "team_memberships", "users"
+  add_foreign_key "teams", "teams", column: "parent_id"
 end

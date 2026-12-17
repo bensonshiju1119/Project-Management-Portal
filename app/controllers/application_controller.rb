@@ -21,8 +21,8 @@ class ApplicationController < ActionController::Base
 
   private
 
-  def skip_pundit?
-    devise_controller? || controller_name == "pages"
+    def skip_pundit?
+    devise_controller? || controller_name.in?(%w[pages dashboard])
   end
 
   def audit!(action, resource, organization:, metadata: {})

@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users
 
+  resources :teams, only: %i[index show]
   resources :organizations, only: %i[index show new create] do
     resources :memberships, only: %i[create update destroy]
         resources :audit_logs, only: :index
@@ -15,5 +16,5 @@ Rails.application.routes.draw do
     end
   end
 
-  root "pages#home"
+  root "dashboard#index"
 end

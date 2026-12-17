@@ -1,0 +1,32 @@
+<% link = local_assigns[:link] %>
+
+<section class="mb-8">
+  <h2 class="text-lg font-semibold mb-2">
+    <%= link ? link_to(title, link, class: "text-blue-700 hover:underline") : title %>
+  </h2>
+
+  <% if users.any? %>
+    <div class="overflow-x-auto">
+      <table class="w-full bg-white border text-sm">
+        <thead class="bg-gray-100 text-left">
+          <tr>
+            <th class="p-2">Name</th>
+            <th class="p-2">Email</th>
+            <th class="p-2">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.sort_by(&:display_name).each do |user| %>
+            <tr class="border-t">
+              <td class="p-2"><%= user.display_name %></td>
+              <td class="p-2"><%= user.email %></td>
+              <td class="p-2"><%= role_badge(user) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-gray-600"><%= empty %></p>
+  <% end %>
+</section>
