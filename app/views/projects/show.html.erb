@@ -1,48 +1,73 @@
-<%= turbo_stream_from @project %>
-<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
-
-<div class="max-w-3xl mx-auto mt-10">
-  <p class="text-sm text-gray-500">
-    <%= link_to @project.organization.name, @project.organization, class: "text-blue-700" %> /
+<div class="max-w-4xl">
+  <p class="text-sm text-gray-500 mb-1">
+    <%= link_to "Projects", projects_path, class: "text-blue-700" %> /
   </p>
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold"><%= @project.name %></h1>
+
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold"><%= @project.name %></h1>
+      <div class="mt-2 flex gap-2 items-center">
+        <%= status_badge(@project.status) %>
+        <% if @project.archived? %>
+          <span class="text-xs bg-gray-200 rounded px-2 py-0.5">Archived</span>
+        <% end %>
+      </div>
+    </div>
 
     <div class="flex gap-3 items-center">
-      <% if policy(Server.new(project: @project)).create? %>
-        <%= link_to "New server", new_project_server_path(@project),
-              class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+      <% if policy(@project).edit? %>
+        <%= link_to "Edit", edit_project_path(@project), class: "border rounded px-4 py-2" %>
       <% end %>
-      <% if policy(@project).destroy? %>
-        <%= button_to "Delete project", project_path(@project), method: :delete,
+      <% if @project.archived? && policy(@project).unarchive? %>
+        <%= button_to "Restore", unarchive_project_path(@project), method: :patch,
+              class: "bg-green-600 text-white px-4 py-2 rounded" %>
+      <% elsif policy(@project).archive? %>
+        <%= button_to "Archive", archive_project_path(@project), method: :patch,
               class: "text-red-600 underline",
-              form: { data: { turbo_confirm: "Delete this project and all its servers?" } } %>
+              form: { data: { turbo_confirm: "Archive this project? You can restore it later." } } %>
       <% end %>
     </div>
   </div>
 
-  <% if @servers.any? %>
-    <table class="w-full border">
-      <thead class="bg-gray-100 text-left">
-        <tr>
-          <th class="p-2">Name</th>
-          <th class="p-2">Region</th>
-          <th class="p-2">Size</th>
-          <th class="p-2">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @servers.each do |server| %>
-          <tr class="border-t">
-            <td class="p-2"><%= link_to server.name, server, class: "text-blue-700" %></td>
-            <td class="p-2"><%= server.region %></td>
-            <td class="p-2"><%= server.size.humanize %></td>
-            <td class="p-2"><%= render "servers/status", server: server %></td>
-          </tr>
+  <section class="bg-white border rounded-lg p-5 mb-6">
+    <h2 class="text-lg font-semibold mb-2">Details</h2>
+    <p class="text-gray-700 mb-4"><%= @project.description.presence || "No description yet." %></p>
+
+    <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div><dt class="text-gray-500">Start date</dt>
+           <dd><%= @project.start_date&.strftime("%d %b %Y") || "—" %></dd></div>
+      <div><dt class="text-gray-500">Deadline</dt>
+           <dd><%= deadline_label(@project) %></dd></div>
+      <div><dt class="text-gray-500">Created by</dt>
+           <dd><%= @project.created_by&.display_name || "—" %></dd></div>
+      <div><dt class="text-gray-500">Created</dt>
+           <dd><%= @project.created_at.strftime("%d %b %Y") %></dd></div>
+    </dl>
+  </section>
+
+  <section class="bg-white border rounded-lg p-5 mb-6">
+    <h2 class="text-lg font-semibold mb-2">Assigned teams</h2>
+    <% teams = @project.teams.includes(:users).sort_by(&:name) %>
+    <% if teams.any? %>
+      <ul class="divide-y">
+        <% teams.each do |team| %>
+          <% leads = team.users.select(&:team_lead?) %>
+          <li class="py-2 flex flex-wrap justify-between gap-2">
+            <%= link_to team.full_name, team, class: "text-blue-700 hover:underline" %>
+            <span class="text-sm text-gray-500">
+              Lead: <%= leads.any? ? leads.map(&:display_name).to_sentence : "not assigned" %>
+            </span>
+          </li>
         <% end %>
-      </tbody>
-    </table>
-  <% else %>
-    <p class="text-gray-600">No servers in this project yet.</p>
-  <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-600">No teams assigned yet.</p>
+    <% end %>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-3 text-sm">
+    <div class="border border-dashed rounded-lg p-4 text-gray-500">Tasks &amp; assignments<br>coming in Step 11</div>
+    <div class="border border-dashed rounded-lg p-4 text-gray-500">Documents<br>coming in Step 13</div>
+    <div class="border border-dashed rounded-lg p-4 text-gray-500">Servers<br>coming in Step 15</div>
+  </div>
 </div>

@@ -1,20 +1,4 @@
-<div class="max-w-md mx-auto mt-10">
-  <h1 class="text-2xl font-bold mb-4">New Project in <%= @organization.name %></h1>
-
-  <%= form_with model: [@organization, @project] do |f| %>
-    <% if @project.errors.any? %>
-      <ul class="bg-red-100 text-red-800 p-3 mb-4 rounded">
-        <% @project.errors.full_messages.each do |msg| %>
-          <li><%= msg %></li>
-        <% end %>
-      </ul>
-    <% end %>
-
-    <%= f.label :name, class: "block mb-1" %>
-    <%= f.text_field :name, class: "border rounded w-full p-2 mb-4" %>
-
-    <%= f.submit "Create project", class: "bg-blue-600 text-white px-4 py-2 rounded cursor-pointer" %>
-  <% end %>
-
-  <%= link_to "← Back", @organization, class: "inline-block mt-4 text-blue-700" %>
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-bold mb-4">New Project</h1>
+  <%= render "form", project: @project %>
 </div>

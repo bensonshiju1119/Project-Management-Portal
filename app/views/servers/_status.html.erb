@@ -1,8 +1,0 @@
-<% colors = {
-  "running" => "bg-green-100 text-green-800",
-  "stopped" => "bg-gray-200 text-gray-700",
-  "failed"  => "bg-red-100 text-red-800"
-} %>
-<span class="px-2 py-1 rounded text-sm <%= colors.fetch(server.status, 'bg-yellow-100 text-yellow-800') %>">
-  <%= server.status.humanize %><%= "…" if server.transitioning? %>
-</span>

@@ -1,0 +1,69 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Projects</h1>
+    <p class="text-gray-600">Projects you have access to.</p>
+  </div>
+  <% if policy(Project).new? %>
+    <%= link_to "New project", new_project_path, class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+  <% end %>
+</div>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <div class="flex gap-2 text-sm">
+    <%= link_to "Active", projects_path(status: @status), class: tab_class(@filter == "active") %>
+    <%= link_to "Archived", projects_path(filter: "archived", status: @status), class: tab_class(@filter == "archived") %>
+  </div>
+
+  <%= form_with url: projects_path, method: :get, class: "flex gap-2 text-sm" do %>
+    <%= hidden_field_tag :filter, @filter %>
+    <%= select_tag :status,
+          options_for_select([["All statuses", ""]] + Project.statuses.keys.map { |s| [s.humanize, s] }, @status),
+          class: "border rounded p-1" %>
+    <%= submit_tag "Filter", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <% end %>
+</div>
+
+<% if @projects.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">Project</th>
+          <th class="p-2">Status</th>
+          <th class="p-2">Teams</th>
+          <th class="p-2">Start</th>
+          <th class="p-2">Deadline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @projects.each do |project| %>
+          <tr class="border-t">
+            <td class="p-2">
+              <%= link_to project.name, project, class: "text-blue-700 font-medium hover:underline" %>
+              <% if project.archived? %>
+                <span class="ml-1 text-xs bg-gray-200 rounded px-2 py-0.5">Archived</span>
+              <% end %>
+            </td>
+            <td class="p-2"><%= status_badge(project.status) %></td>
+            <td class="p-2"><%= project.teams.map(&:name).sort.to_sentence.presence || "—" %></td>
+            <td class="p-2"><%= project.start_date&.strftime("%d %b %Y") || "—" %></td>
+            <td class="p-2"><%= deadline_label(project) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    <% if @filter == "archived" %>
+      No archived projects.
+    <% else %>
+      No projects to show yet.
+      <% if policy(Project).new? %>
+        <%= link_to "Create the first project", new_project_path, class: "text-blue-700 underline" %>.
+      <% else %>
+        You will see a project here once your team is assigned to one.
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

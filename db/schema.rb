@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_17_003923) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_17_012744) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
   create_table "audit_logs", force: :cascade do |t|
     t.bigint "user_id"
-    t.bigint "organization_id", null: false
+    t.bigint "organization_id"
     t.string "action", null: false
     t.string "resource_type"
     t.integer "resource_id"
@@ -46,13 +46,30 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_003923) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "project_teams", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "team_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "team_id"], name: "index_project_teams_on_project_id_and_team_id", unique: true
+    t.index ["project_id"], name: "index_project_teams_on_project_id"
+    t.index ["team_id"], name: "index_project_teams_on_team_id"
+  end
+
   create_table "projects", force: :cascade do |t|
-    t.bigint "organization_id", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["organization_id", "name"], name: "index_projects_on_organization_id_and_name", unique: true
-    t.index ["organization_id"], name: "index_projects_on_organization_id"
+    t.text "description"
+    t.date "start_date"
+    t.date "due_date"
+    t.integer "status", default: 0, null: false
+    t.datetime "archived_at"
+    t.bigint "created_by_id"
+    t.index "lower((name)::text)", name: "index_projects_on_lower_name", unique: true
+    t.index ["created_by_id"], name: "index_projects_on_created_by_id"
+    t.index ["due_date"], name: "index_projects_on_due_date"
+    t.index ["status"], name: "index_projects_on_status"
   end
 
   create_table "servers", force: :cascade do |t|
@@ -107,7 +124,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_003923) do
   add_foreign_key "audit_logs", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
-  add_foreign_key "projects", "organizations"
+  add_foreign_key "project_teams", "projects"
+  add_foreign_key "project_teams", "teams"
+  add_foreign_key "projects", "users", column: "created_by_id"
   add_foreign_key "servers", "projects"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"

@@ -1,6 +1,5 @@
 class AuditLog < ApplicationRecord
   belongs_to :user, optional: true
-  belongs_to :organization
 
   validates :action, presence: true
 
@@ -9,12 +8,11 @@ class AuditLog < ApplicationRecord
     !new_record?
   end
 
-  def self.record(action:, resource:, organization:, user: nil, metadata: {})
+  def self.record(action:, resource:, user: nil, metadata: {})
     create!(
       action: action,
       resource_type: resource.class.name,
       resource_id: resource.id,
-      organization: organization,
       user: user,
       metadata: metadata
     )

@@ -21,12 +21,12 @@ class ApplicationController < ActionController::Base
 
   private
 
-    def skip_pundit?
+  def skip_pundit?
     devise_controller? || controller_name.in?(%w[pages dashboard])
   end
 
-  def audit!(action, resource, organization:, metadata: {})
-    AuditLog.record(action: action, resource: resource, organization: organization,
+  def audit!(action, resource, metadata: {})
+    AuditLog.record(action: action, resource: resource,
                     user: current_user, metadata: metadata)
   end
 end

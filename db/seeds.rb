@@ -57,3 +57,30 @@ if Rails.env.development?
 
   puts "Sample users created. Password for all of them: Password@123"
 end
+
+# Sample projects: development only
+if Rails.env.development?
+  pm = User.find_by!(email: "pm@xaasio.com")
+
+  [
+    ["Cloud Management Portal", "Self-service portal for managing customer clouds.",
+     :in_progress, -30, 20, ["Cloud Management Platform", "Frontend Development"]],
+    ["AI Data Lake Migration", "Move analytics data into the new lake.",
+     :not_started, 7, 60, ["AI-Lake", "Production Team"]],
+    ["Customer Demo Environment", "Demo setup for the sales team.",
+     :review, -60, -3, ["Presales Team", "Platform Team"]],
+    ["Legacy Cleanup", "Retire old services.",
+     :on_hold, -90, 30, ["Production Team"]]
+  ].each do |name, description, status, start_offset, due_offset, team_names|
+    Project.find_or_create_by!(name: name) do |project|
+      project.description = description
+      project.status      = status
+      project.start_date  = Date.current + start_offset
+      project.due_date    = Date.current + due_offset
+      project.created_by  = pm
+      project.teams       = Team.where(name: team_names)
+    end
+  end
+
+  puts "Projects: #{Project.count}"
+end

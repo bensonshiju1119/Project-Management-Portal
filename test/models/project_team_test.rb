@@ -1,6 +1,6 @@
 require "test_helper"
 
-class ProvisionServerJobTest < ActiveJob::TestCase
+class ProjectTeamTest < ActiveSupport::TestCase
   # test "the truth" do
   #   assert true
   # end

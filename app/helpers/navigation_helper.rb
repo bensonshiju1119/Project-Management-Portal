@@ -18,19 +18,20 @@ module NavigationHelper
   }.freeze
 
   # path: nil means "not built yet"
-  def sidebar_items
+    def sidebar_items
     [
-      { label: "Dashboard",          path: root_path,  roles: ALL_ROLES },
-      { label: "Projects",           path: nil,        roles: ALL_ROLES },
-      { label: "Deadlines",          path: nil,        roles: ALL_ROLES },
-      { label: "Project Documents",  path: nil,        roles: ALL_ROLES },
-      { label: "Team Details",       path: teams_path, roles: ALL_ROLES },
-      { label: "Assignments",        path: nil,        roles: ALL_ROLES },
-      { label: "Status",             path: nil,        roles: ALL_ROLES },
-      { label: "Team Progress",      path: nil,        roles: LEADERSHIP },
-      { label: "Team Contributions", path: nil,        roles: LEADERSHIP },
-      { label: "Server Details",     path: nil,        roles: ALL_ROLES },
-      { label: "Emails",             path: nil,        roles: MANAGEMENT }
+      { label: "Dashboard",          path: root_path,        roles: ALL_ROLES },
+      { label: "Projects",           path: projects_path,    roles: ALL_ROLES },
+      { label: "Deadlines",          path: nil,              roles: ALL_ROLES },
+      { label: "Project Documents",  path: nil,              roles: ALL_ROLES },
+      { label: "Team Details",       path: teams_path,       roles: ALL_ROLES },
+      { label: "Assignments",        path: nil,              roles: ALL_ROLES },
+      { label: "Status",             path: nil,              roles: ALL_ROLES },
+      { label: "Team Progress",      path: nil,              roles: LEADERSHIP },
+      { label: "Team Contributions", path: nil,              roles: LEADERSHIP },
+      { label: "Server Details",     path: nil,              roles: ALL_ROLES },
+      { label: "Emails",             path: nil,              roles: MANAGEMENT },
+      { label: "Audit Log",          path: audit_logs_path,  roles: %w[super_admin] }
     ].select { |item| item[:roles].include?(current_user.role) }
   end
 

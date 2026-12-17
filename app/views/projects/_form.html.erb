@@ -1,0 +1,62 @@
+<%= form_with model: project do |f| %>
+  <% if project.errors.any? %>
+    <ul class="bg-red-100 text-red-800 p-3 mb-4 rounded">
+      <% project.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :name, class: "block mb-1 font-medium" %>
+    <%= f.text_field :name, class: "border rounded w-full p-2" %>
+  </div>
+
+  <div class="mb-4">
+    <%= f.label :description, class: "block mb-1 font-medium" %>
+    <%= f.text_area :description, rows: 4, class: "border rounded w-full p-2" %>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3 mb-4">
+    <div>
+      <%= f.label :start_date, class: "block mb-1 font-medium" %>
+      <%= f.date_field :start_date, class: "border rounded w-full p-2" %>
+    </div>
+    <div>
+      <%= f.label :due_date, "Deadline", class: "block mb-1 font-medium" %>
+      <%= f.date_field :due_date, class: "border rounded w-full p-2" %>
+    </div>
+    <div>
+      <%= f.label :status, class: "block mb-1 font-medium" %>
+      <%= f.select :status, Project.statuses.keys.map { |s| [s.humanize, s] },
+            {}, class: "border rounded w-full p-2" %>
+    </div>
+  </div>
+
+  <fieldset class="mb-6">
+    <legend class="mb-2 font-medium">Assigned teams</legend>
+    <%= hidden_field_tag "project[team_ids][]", "" %>
+    <div class="grid gap-3 md:grid-cols-2">
+      <% @teams_tree.each do |team| %>
+        <div>
+          <label class="flex items-center gap-2">
+            <%= check_box_tag "project[team_ids][]", team.id,
+                  project.team_ids.include?(team.id), id: "team_#{team.id}" %>
+            <%= team.name %>
+          </label>
+          <% team.children.sort_by(&:name).each do |child| %>
+            <label class="flex items-center gap-2 ml-6 text-sm">
+              <%= check_box_tag "project[team_ids][]", child.id,
+                    project.team_ids.include?(child.id), id: "team_#{child.id}" %>
+              <%= child.name %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%= f.submit(project.new_record? ? "Create project" : "Save changes",
+        class: "bg-blue-600 text-white px-4 py-2 rounded cursor-pointer") %>
+  <%= link_to "Cancel", (project.persisted? ? project : projects_path), class: "ml-4 text-gray-600 underline" %>
+<% end %>

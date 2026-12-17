@@ -1,23 +1,16 @@
 class ProjectPolicy < ApplicationPolicy
-  def show?
-    user.member_of?(record.organization)
-  end
-
-  def create?
-    user.admin_of?(record.organization)
-  end
-
-  def destroy?
-    create?
-  end
+  def index?     = true
+  def show?      = user.manager? || (user.visible_team_ids & record.team_ids).any?
+  def create?    = user.manager?
+  def update?    = user.manager?
+  def archive?   = user.manager?
+  def unarchive? = user.manager?
 
   class Scope < Scope
     def resolve
-      if user.super_admin?
-        scope.all
-      else
-        scope.where(organization_id: user.organization_ids)
-      end
+      return scope.all if user.manager?
+
+      scope.where(id: ProjectTeam.where(team_id: user.visible_team_ids).select(:project_id))
     end
   end
 end

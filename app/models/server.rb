@@ -8,7 +8,6 @@ class Server < ApplicationRecord
   TRANSITIONAL = %w[pending provisioning starting stopping].freeze
 
   belongs_to :project
-  has_one :organization, through: :project
 
   enum :status, {
     stopped: 0, running: 1, pending: 2,
