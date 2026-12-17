@@ -1,0 +1,56 @@
+<% prev_month = @month.prev_month %>
+<% next_month = @month.next_month %>
+
+<div class="flex items-center justify-between mb-3">
+  <%= link_to "← #{prev_month.strftime('%b %Y')}",
+        deadlines_path(view: "calendar", show: @show, month: prev_month.strftime("%Y-%m")),
+        class: "border rounded px-3 py-1 text-sm bg-white" %>
+
+  <div class="text-center">
+    <h2 class="text-lg font-semibold"><%= @month.strftime("%B %Y") %></h2>
+    <%= link_to "Today", deadlines_path(view: "calendar", show: @show), class: "text-xs text-blue-700" %>
+  </div>
+
+  <%= link_to "#{next_month.strftime('%b %Y')} →",
+        deadlines_path(view: "calendar", show: @show, month: next_month.strftime("%Y-%m")),
+        class: "border rounded px-3 py-1 text-sm bg-white" %>
+</div>
+
+<div class="overflow-x-auto">
+  <table class="w-full table-fixed bg-white border text-sm" style="min-width: 720px">
+    <thead class="bg-gray-100 text-left">
+      <tr>
+        <% %w[Mon Tue Wed Thu Fri Sat Sun].each do |name| %>
+          <th class="p-2"><%= name %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @weeks.each do |week| %>
+        <tr class="align-top">
+          <% week.each do |day| %>
+            <% in_month = day.month == @month.month %>
+            <td class="border p-1 h-28 <%= 'bg-gray-50 text-gray-400' unless in_month %> <%= 'ring-2 ring-inset ring-blue-400' if day == Date.current %>">
+              <div class="text-xs font-medium mb-1"><%= day.day %></div>
+              <div class="space-y-1 overflow-y-auto" style="max-height: 5.5rem">
+                <% (@items_by_day[day] || []).each do |item| %>
+                  <%= link_to item.title, item.record,
+                        class: calendar_chip_class(item),
+                        title: "#{item.kind.to_s.capitalize}: #{item.title} (#{item.context})" %>
+                <% end %>
+              </div>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<p class="text-xs text-gray-500 mt-3">
+  <span class="px-1.5 rounded bg-purple-100 text-purple-800">Project</span>
+  <span class="px-1.5 rounded bg-blue-100 text-blue-800">Task</span>
+  <span class="px-1.5 rounded bg-red-100 text-red-800">Overdue</span>
+  <span class="px-1.5 rounded bg-gray-100 text-gray-500 line-through">Completed</span>
+  · Today has a blue outline
+</p>

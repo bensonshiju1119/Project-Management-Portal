@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   end
 
   get "status", to: "status#index"
+  get "deadlines", to: "deadlines#index"
   resources :audit_logs, only: :index
 
   root "dashboard#index"

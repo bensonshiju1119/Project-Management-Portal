@@ -14,5 +14,6 @@ class DashboardController < ApplicationController
                              .includes(:project)
                              .order(Arel.sql("tasks.due_date ASC NULLS LAST"), priority: :desc)
                              .limit(5)
+    @due_soon = DeadlineFeed.new(current_user).items(to: Date.current + 7).first(8)                                
   end
 end

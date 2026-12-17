@@ -18,39 +18,50 @@ module NavigationHelper
   }.freeze
 
   # path: nil means "not built yet"
-    def sidebar_items
+  def sidebar_items
     [
-      { label: "Dashboard",          path: root_path,        roles: ALL_ROLES },
-      { label: "Projects",           path: projects_path,    roles: ALL_ROLES },
-      { label: "Deadlines",          path: nil,              roles: ALL_ROLES },
-      { label: "Project Documents",  path: nil,              roles: ALL_ROLES },
-      { label: "Team Details",       path: teams_path,       roles: ALL_ROLES },
-      { label: "Assignments",        path: tasks_path,       roles: ALL_ROLES },
-      { label: "Status",             path: status_path,      roles: ALL_ROLES },
-      { label: "Team Progress",      path: nil,              roles: LEADERSHIP },
-      { label: "Team Contributions", path: nil,              roles: LEADERSHIP },
-      { label: "Server Details",     path: nil,              roles: ALL_ROLES },
-      { label: "Emails",             path: nil,              roles: MANAGEMENT },
-      { label: "Audit Log",          path: audit_logs_path,  roles: %w[super_admin] }
+      { label: "Dashboard",          path: root_path,       roles: ALL_ROLES },
+      { label: "Projects",           path: projects_path,   roles: ALL_ROLES },
+      { label: "Deadlines",          path: deadlines_path,  roles: ALL_ROLES, badge: deadline_alert_count },
+      { label: "Project Documents",  path: nil,             roles: ALL_ROLES },
+      { label: "Team Details",       path: teams_path,      roles: ALL_ROLES },
+      { label: "Assignments",        path: tasks_path,      roles: ALL_ROLES },
+      { label: "Status",             path: status_path,     roles: ALL_ROLES },
+      { label: "Team Progress",      path: nil,             roles: LEADERSHIP },
+      { label: "Team Contributions", path: nil,             roles: LEADERSHIP },
+      { label: "Server Details",     path: nil,             roles: ALL_ROLES },
+      { label: "Emails",             path: nil,             roles: MANAGEMENT },
+      { label: "Audit Log",          path: audit_logs_path, roles: %w[super_admin] }
     ].select { |item| item[:roles].include?(current_user.role) }
   end
 
   def sidebar_link(item)
-    base = "block rounded px-3 py-2 text-sm"
+    base = "flex justify-between items-center rounded px-3 py-2 text-sm"
 
     if item[:path].nil?
-      content_tag(:span, class: "#{base} flex justify-between text-gray-500 cursor-not-allowed") do
+      content_tag(:span, class: "#{base} text-gray-500 cursor-not-allowed") do
         safe_join([item[:label], content_tag(:span, "soon", class: "text-xs bg-gray-800 rounded px-2 py-0.5")])
       end
     else
-      css = sidebar_active?(item[:path]) ? "bg-gray-700 text-white font-semibold" : "text-gray-300 hover:bg-gray-800"
-      link_to item[:label], item[:path], class: "#{base} #{css}"
+      css   = sidebar_active?(item[:path]) ? "bg-gray-700 text-white font-semibold" : "text-gray-300 hover:bg-gray-800"
+      badge = if item[:badge].to_i.positive?
+                content_tag(:span, item[:badge], class: "text-xs bg-red-600 text-white rounded-full px-2 py-0.5")
+              end
+
+      link_to item[:path], class: "#{base} #{css}" do
+        safe_join([item[:label], badge].compact)
+      end
     end
   end
 
   def sidebar_active?(path)
     return request.path == path if path == root_path
     request.path.start_with?(path)
+  end
+
+  # Overdue items plus items due in the next 3 days (computed once per request)
+  def deadline_alert_count
+    @deadline_alert_count ||= DeadlineFeed.new(current_user).alert_count
   end
 
   def role_badge(user)

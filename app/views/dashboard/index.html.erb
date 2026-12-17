@@ -34,7 +34,22 @@
     </div>
   <% end %>
 </div>
+<section class="bg-white border rounded-lg p-5 mb-8">
+  <div class="flex justify-between items-center mb-2">
+    <h2 class="text-lg font-semibold">Deadlines needing attention</h2>
+    <%= link_to "View all →", deadlines_path, class: "text-sm text-blue-700" %>
+  </div>
 
+  <% if @due_soon.any? %>
+    <ul class="divide-y">
+      <% @due_soon.each do |item| %>
+        <%= render "deadlines/item", item: item %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-600">Nothing is overdue or due in the next 7 days.</p>
+  <% end %>
+</section>
 <section class="bg-white border rounded-lg p-5 mb-8">
   <h2 class="text-lg font-semibold mb-2">My next tasks</h2>
   <% if @my_tasks.any? %>

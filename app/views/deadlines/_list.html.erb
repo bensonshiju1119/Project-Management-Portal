@@ -1,0 +1,26 @@
+<% sections = [
+  ["Overdue",                          @overdue,   "text-red-700"],
+  ["Due today",                        @today,     "text-amber-700"],
+  ["Next 7 days",                      @this_week, "text-gray-900"],
+  ["Later (within #{@days} days)",     @later,     "text-gray-900"]
+] %>
+
+<% if sections.all? { |_, items, _| items.empty? } %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    No upcoming deadlines in the next <%= @days %> days.
+  </div>
+<% else %>
+  <% sections.each do |title, items, color| %>
+    <% next if items.empty? %>
+    <section class="mb-6">
+      <h2 class="text-lg font-semibold mb-2 <%= color %>">
+        <%= title %> <span class="text-sm font-normal text-gray-500">(<%= items.size %>)</span>
+      </h2>
+      <ul class="bg-white border rounded-lg divide-y">
+        <% items.each do |item| %>
+          <%= render "deadlines/item", item: item %>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% end %>

@@ -119,3 +119,27 @@ if Rails.env.development?
 
   puts "Tasks: #{Task.count}"
 end
+
+# Extra sample deadlines: development only
+if Rails.env.development?
+  pm      = User.find_by!(email: "pm@xaasio.com")
+  project = Project.find_by(name: "Cloud Management Portal")
+
+  if project
+    [
+      ["Weekly status report", "Frontend Development", "dev.frontend@xaasio.com", :medium, 0],
+      ["Security review",      "Cloud Management Platform", "dev2.cmp@xaasio.com", :high,   5]
+    ].each do |title, team_name, email, priority, due|
+      Task.find_or_create_by!(project: project, title: title) do |task|
+        task.team       = Team.find_by!(name: team_name)
+        task.assignee   = User.find_by!(email: email)
+        task.priority   = priority
+        task.status     = :in_progress
+        task.due_date   = Date.current + due
+        task.created_by = pm
+      end
+    end
+  end
+
+  puts "Tasks: #{Task.count}"
+end

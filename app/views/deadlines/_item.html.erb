@@ -1,0 +1,11 @@
+<li class="p-3 flex flex-wrap items-center justify-between gap-2 <%= 'bg-red-50' if item.overdue? %>">
+  <div>
+    <%= kind_badge(item) %>
+    <%= link_to item.title, item.record, class: "ml-2 text-blue-700 font-medium hover:underline" %>
+    <p class="text-xs text-gray-500 mt-0.5"><%= item.context %></p>
+  </div>
+  <div class="flex items-center gap-3 text-sm">
+    <%= status_badge(item.status) %>
+    <%= item_due_text(item) %>
+  </div>
+</li>
