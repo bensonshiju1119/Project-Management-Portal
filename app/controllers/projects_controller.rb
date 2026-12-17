@@ -12,7 +12,10 @@ class ProjectsController < ApplicationController
     @projects = @projects.order(:due_date, :name)
   end
 
-  def show
+    def show
+    @tasks = policy_scope(Task).where(project_id: @project.id)
+                               .includes(:team, :assignee)
+                               .order(Arel.sql("tasks.due_date ASC NULLS LAST"), priority: :desc)
   end
 
   def new

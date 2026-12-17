@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_17_012744) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_17_014921) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -44,6 +44,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_012744) do
     t.string "plan", default: "free"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "progress_updates", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.text "note"
+    t.string "from_status"
+    t.string "to_status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id", "created_at"], name: "index_progress_updates_on_task_id_and_created_at"
+    t.index ["task_id"], name: "index_progress_updates_on_task_id"
+    t.index ["user_id"], name: "index_progress_updates_on_user_id"
   end
 
   create_table "project_teams", force: :cascade do |t|
@@ -82,6 +95,27 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_012744) do
     t.datetime "updated_at", null: false
     t.index ["project_id", "name"], name: "index_servers_on_project_id_and_name", unique: true
     t.index ["project_id"], name: "index_servers_on_project_id"
+  end
+
+  create_table "tasks", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "team_id", null: false
+    t.bigint "assignee_id"
+    t.bigint "created_by_id"
+    t.string "title", null: false
+    t.text "description"
+    t.integer "status", default: 0, null: false
+    t.integer "priority", default: 1, null: false
+    t.date "due_date"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
+    t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
+    t.index ["due_date"], name: "index_tasks_on_due_date"
+    t.index ["project_id"], name: "index_tasks_on_project_id"
+    t.index ["status"], name: "index_tasks_on_status"
+    t.index ["team_id"], name: "index_tasks_on_team_id"
   end
 
   create_table "team_memberships", force: :cascade do |t|
@@ -124,10 +158,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_012744) do
   add_foreign_key "audit_logs", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "progress_updates", "tasks"
+  add_foreign_key "progress_updates", "users"
   add_foreign_key "project_teams", "projects"
   add_foreign_key "project_teams", "teams"
   add_foreign_key "projects", "users", column: "created_by_id"
   add_foreign_key "servers", "projects"
+  add_foreign_key "tasks", "projects"
+  add_foreign_key "tasks", "teams"
+  add_foreign_key "tasks", "users", column: "assignee_id"
+  add_foreign_key "tasks", "users", column: "created_by_id"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
   add_foreign_key "teams", "teams", column: "parent_id"

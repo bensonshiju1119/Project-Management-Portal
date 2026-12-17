@@ -8,8 +8,14 @@ Rails.application.routes.draw do
       patch :archive
       patch :unarchive
     end
+    resources :tasks, only: %i[new create]
   end
 
+  resources :tasks, only: %i[index show edit update destroy] do
+    resources :progress_updates, only: :create
+  end
+
+  get "status", to: "status#index"
   resources :audit_logs, only: :index
 
   root "dashboard#index"

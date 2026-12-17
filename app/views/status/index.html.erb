@@ -1,0 +1,45 @@
+<%= turbo_stream_from "status" %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold">Status</h1>
+  <p class="text-gray-600">Live status of the projects and tasks you can see. This page refreshes by itself.</p>
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Projects</h2>
+<% project_counts = Project.statuses.keys.index_with { |s| @project_counts.fetch(s, 0) } %>
+<%= render "status/cards", counts: project_counts,
+      path_for: ->(status) { projects_path(status: status) } %>
+
+<h2 class="text-lg font-semibold mb-2">Tasks</h2>
+<%= render "status/cards", counts: @task_counts,
+      path_for: ->(status) { tasks_path(status: status) } %>
+
+<h2 class="text-lg font-semibold mb-2">Projects at a glance</h2>
+<% if @projects.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">Project</th>
+          <th class="p-2">Status</th>
+          <th class="p-2">Task progress</th>
+          <th class="p-2">Deadline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @projects.each do |project| %>
+          <% list = @tasks_by_project[project.id] || [] %>
+          <tr class="border-t">
+            <td class="p-2"><%= link_to project.name, project, class: "text-blue-700 font-medium hover:underline" %></td>
+            <td class="p-2"><%= status_badge(project.status) %></td>
+            <td class="p-2"><%= progress_bar(list.count(&:completed?), list.size) %></td>
+            <td class="p-2"><%= deadline_label(project) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-gray-600">No active projects to show.</p>
+<% end %>

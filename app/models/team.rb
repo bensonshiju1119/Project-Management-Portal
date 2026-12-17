@@ -4,8 +4,9 @@ class Team < ApplicationRecord
                       inverse_of: :parent, dependent: :restrict_with_error
   has_many :team_memberships, dependent: :destroy
   has_many :users, through: :team_memberships
-    has_many :project_teams, dependent: :destroy
+  has_many :project_teams, dependent: :destroy
   has_many :projects, through: :project_teams
+  has_many :tasks, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 80 },
                    uniqueness: { scope: :parent_id, case_sensitive: false }

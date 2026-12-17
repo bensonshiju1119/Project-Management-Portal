@@ -1,15 +1,25 @@
 <h1 class="text-2xl font-bold">Welcome, <%= current_user.display_name %></h1>
 <p class="text-gray-600 mt-1 mb-6">You are signed in as <%= role_badge(current_user) %></p>
 
-<div class="grid gap-4 md:grid-cols-3 xl:grid-cols-5 mb-8">
+<div class="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-6 mb-8">
   <%= link_to projects_path, class: "bg-white border rounded-lg p-5 hover:shadow" do %>
     <p class="text-sm text-gray-500">Active projects</p>
     <p class="text-3xl font-bold"><%= @active_projects %></p>
   <% end %>
 
   <div class="bg-white border rounded-lg p-5">
-    <p class="text-sm text-gray-500">Overdue</p>
+    <p class="text-sm text-gray-500">Overdue projects</p>
     <p class="text-3xl font-bold <%= 'text-red-600' if @overdue_projects.positive? %>"><%= @overdue_projects %></p>
+  </div>
+
+  <%= link_to tasks_path, class: "bg-white border rounded-lg p-5 hover:shadow" do %>
+    <p class="text-sm text-gray-500">Open tasks</p>
+    <p class="text-3xl font-bold"><%= @open_tasks %></p>
+  <% end %>
+
+  <div class="bg-white border rounded-lg p-5">
+    <p class="text-sm text-gray-500">Overdue tasks</p>
+    <p class="text-3xl font-bold <%= 'text-red-600' if @overdue_tasks.positive? %>"><%= @overdue_tasks %></p>
   </div>
 
   <%= link_to teams_path, class: "bg-white border rounded-lg p-5 hover:shadow" do %>
@@ -23,12 +33,30 @@
       <p class="text-3xl font-bold"><%= @members_count %></p>
     </div>
   <% end %>
-
-  <div class="bg-white border rounded-lg p-5">
-    <p class="text-sm text-gray-500">Your teams</p>
-    <p class="text-3xl font-bold"><%= @my_teams.size %></p>
-  </div>
 </div>
+
+<section class="bg-white border rounded-lg p-5 mb-8">
+  <h2 class="text-lg font-semibold mb-2">My next tasks</h2>
+  <% if @my_tasks.any? %>
+    <ul class="divide-y">
+      <% @my_tasks.each do |task| %>
+        <li class="py-2 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <%= link_to task.title, task, class: "text-blue-700 hover:underline" %>
+            <span class="text-xs text-gray-500">· <%= task.project.name %></span>
+          </span>
+          <span class="flex items-center gap-3 text-sm">
+            <%= priority_badge(task.priority) %>
+            <%= status_badge(task.status) %>
+            <%= deadline_label(task) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-600">Nothing is assigned to you personally right now.</p>
+  <% end %>
+</section>
 
 <section class="bg-white border rounded-lg p-5 mb-8">
   <h2 class="text-lg font-semibold mb-1">What your role can do</h2>

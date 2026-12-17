@@ -1,3 +1,5 @@
+<%= turbo_stream_from @project %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <div class="max-w-4xl">
   <p class="text-sm text-gray-500 mb-1">
     <%= link_to "Projects", projects_path, class: "text-blue-700" %> /
@@ -65,8 +67,46 @@
     <% end %>
   </section>
 
-  <div class="grid gap-4 md:grid-cols-3 text-sm">
-    <div class="border border-dashed rounded-lg p-4 text-gray-500">Tasks &amp; assignments<br>coming in Step 11</div>
+  <section class="bg-white border rounded-lg p-5 mb-6">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="text-lg font-semibold">Tasks</h2>
+      <% if policy(Task.new(project: @project)).new? %>
+        <%= link_to "New task", new_project_task_path(@project),
+              class: "bg-blue-600 text-white px-3 py-1 rounded text-sm" %>
+      <% end %>
+    </div>
+
+    <% task_list = @tasks.to_a %>
+    <% if task_list.any? %>
+      <div class="mb-4"><%= progress_bar(task_list.count(&:completed?), task_list.size) %></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left text-gray-500">
+            <tr>
+              <th class="py-1">Task</th><th>Team</th><th>Assigned to</th>
+              <th>Priority</th><th>Status</th><th>Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% task_list.each do |task| %>
+              <tr class="border-t">
+                <td class="py-2"><%= link_to task.title, task, class: "text-blue-700 hover:underline" %></td>
+                <td><%= task.team.name %></td>
+                <td><%= assignee_label(task) %></td>
+                <td><%= priority_badge(task.priority) %></td>
+                <td><%= status_badge(task.status) %></td>
+                <td><%= deadline_label(task) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-gray-600">No tasks yet.</p>
+    <% end %>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2 text-sm">
     <div class="border border-dashed rounded-lg p-4 text-gray-500">Documents<br>coming in Step 13</div>
     <div class="border border-dashed rounded-lg p-4 text-gray-500">Servers<br>coming in Step 15</div>
   </div>

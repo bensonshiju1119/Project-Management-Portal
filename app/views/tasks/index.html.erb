@@ -1,0 +1,67 @@
+<%= turbo_stream_from "status" %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold">Assignments</h1>
+  <p class="text-gray-600">Tasks assigned to teams and people. Create a task from a project page.</p>
+</div>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <div class="flex gap-2 text-sm">
+    <%= link_to "All", tasks_path(view: "all", status: @status, priority: @priority),
+          class: tab_class(@view == "all") %>
+    <%= link_to "Assigned to me", tasks_path(view: "mine", status: @status, priority: @priority),
+          class: tab_class(@view == "mine") %>
+    <%= link_to "My teams", tasks_path(view: "team", status: @status, priority: @priority),
+          class: tab_class(@view == "team") %>
+  </div>
+
+  <%= form_with url: tasks_path, method: :get, class: "flex gap-2 text-sm" do %>
+    <%= hidden_field_tag :view, @view %>
+    <%= select_tag :status,
+          options_for_select([["Open tasks", ""], ["All tasks", "all"]] +
+                             Task.statuses.keys.map { |s| [s.humanize, s] }, @status),
+          class: "border rounded p-1" %>
+    <%= select_tag :priority,
+          options_for_select([["All priorities", ""]] +
+                             Task.priorities.keys.map { |p| [p.humanize, p] }, @priority),
+          class: "border rounded p-1" %>
+    <%= submit_tag "Filter", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <% end %>
+</div>
+
+<% if @tasks.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">Task</th>
+          <th class="p-2">Team</th>
+          <th class="p-2">Assigned to</th>
+          <th class="p-2">Priority</th>
+          <th class="p-2">Status</th>
+          <th class="p-2">Due</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @tasks.each do |task| %>
+          <tr class="border-t <%= 'bg-red-50' if task.overdue? %>">
+            <td class="p-2">
+              <%= link_to task.title, task, class: "text-blue-700 font-medium hover:underline" %>
+              <p class="text-xs text-gray-500"><%= task.project.name %></p>
+            </td>
+            <td class="p-2"><%= task.team.name %></td>
+            <td class="p-2"><%= assignee_label(task) %></td>
+            <td class="p-2"><%= priority_badge(task.priority) %></td>
+            <td class="p-2"><%= status_badge(task.status) %></td>
+            <td class="p-2"><%= deadline_label(task) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    No tasks match these filters.
+  </div>
+<% end %>

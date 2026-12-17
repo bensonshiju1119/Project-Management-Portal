@@ -84,3 +84,38 @@ if Rails.env.development?
 
   puts "Projects: #{Project.count}"
 end
+
+# Sample tasks: development only
+if Rails.env.development?
+  seed_user(email: "dev2.cmp@xaasio.com", name: "CMP Developer 2",
+            role: :developer, team_names: ["Cloud Management Platform"])
+
+  pm = User.find_by!(email: "pm@xaasio.com")
+
+  # [project, title, team, assignee email (nil = whole team), priority, status, due in days]
+  [
+    ["Cloud Management Portal", "Design service catalog UI", "Frontend Development", "dev.frontend@xaasio.com", :high,   :in_progress,  7],
+    ["Cloud Management Portal", "Build tenant onboarding API", "Cloud Management Platform", "dev.cmp@xaasio.com", :urgent, :review,       3],
+    ["Cloud Management Portal", "Write deployment runbook",     "Cloud Management Platform", nil,                 :medium, :not_started,  15],
+    ["Cloud Management Portal", "Set up CI pipeline",           "Cloud Management Platform", "dev.cmp@xaasio.com", :medium, :completed,   -10],
+    ["AI Data Lake Migration",  "Inventory source datasets",    "AI-Lake",                   "dev.ailake@xaasio.com", :high, :not_started, 14],
+    ["AI Data Lake Migration",  "Plan cutover window",          "Production Team",           nil,                 :medium, :not_started,  30],
+    ["Customer Demo Environment", "Prepare demo script",        "Presales Team",             "dev.presales@xaasio.com", :high, :review,    -3],
+    ["Customer Demo Environment", "Provision demo VMs",         "Platform Team",             "dev.platform@xaasio.com", :urgent, :in_progress, -1],
+    ["Legacy Cleanup",          "Decommission old API",         "Production Team",           "dev.production@xaasio.com", :low, :on_hold,  45]
+  ].each do |project_name, title, team_name, email, priority, status, due|
+    project = Project.find_by(name: project_name)
+    next unless project
+
+    Task.find_or_create_by!(project: project, title: title) do |task|
+      task.team       = Team.find_by!(name: team_name)
+      task.assignee   = email && User.find_by!(email: email)
+      task.priority   = priority
+      task.status     = status
+      task.due_date   = Date.current + due
+      task.created_by = pm
+    end
+  end
+
+  puts "Tasks: #{Task.count}"
+end

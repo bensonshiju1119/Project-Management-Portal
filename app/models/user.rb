@@ -8,6 +8,8 @@ class User < ApplicationRecord
   has_many :teams, through: :team_memberships
   has_many :created_projects, class_name: "Project", foreign_key: :created_by_id,
                               inverse_of: :created_by, dependent: :nullify
+  has_many :assigned_tasks, class_name: "Task", foreign_key: :assignee_id,
+                            inverse_of: :assignee, dependent: :nullify
 
   validate :only_one_super_admin
 
@@ -16,8 +18,8 @@ class User < ApplicationRecord
   # Project Managers and the Super Admin manage projects
   def manager? = super_admin? || project_manager?
 
-  # Teams whose projects this user may see. A team lead also sees
-  # projects of the sub-groups of their teams.
+  # Teams whose work this user may see. A team lead also sees
+  # the sub-groups of their teams.
   def visible_team_ids
     ids = team_ids
     ids += Team.where(parent_id: ids).pluck(:id) if team_lead?

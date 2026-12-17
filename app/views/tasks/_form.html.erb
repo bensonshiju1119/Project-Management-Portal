@@ -1,0 +1,65 @@
+<% url = task.new_record? ? project_tasks_path(task.project) : task_path(task) %>
+
+<% if @team_options.empty? %>
+  <p class="bg-yellow-100 text-yellow-800 p-3 rounded">
+    <% if current_user.manager? %>
+      This project has no teams yet.
+      <%= link_to "Assign a team first", edit_project_path(task.project), class: "underline" %>.
+    <% else %>
+      You don't lead any team that is assigned to this project.
+    <% end %>
+  </p>
+<% else %>
+  <%= form_with model: task, url: url do |f| %>
+    <% if task.errors.any? %>
+      <ul class="bg-red-100 text-red-800 p-3 mb-4 rounded">
+        <% task.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="mb-4">
+      <%= f.label :title, class: "block mb-1 font-medium" %>
+      <%= f.text_field :title, class: "border rounded w-full p-2" %>
+    </div>
+
+    <div class="mb-4">
+      <%= f.label :description, class: "block mb-1 font-medium" %>
+      <%= f.text_area :description, rows: 4, class: "border rounded w-full p-2" %>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 mb-4">
+      <div>
+        <%= f.label :team_id, "Team", class: "block mb-1 font-medium" %>
+        <%= f.select :team_id, @team_options.map { |t| [t.name, t.id] },
+              { include_blank: "Choose a team" }, class: "border rounded w-full p-2" %>
+      </div>
+      <div>
+        <%= f.label :assignee_id, "Assigned to", class: "block mb-1 font-medium" %>
+        <%= f.select :assignee_id,
+              grouped_options_for_select(
+                @team_options.map { |t| [t.name, t.users.sort_by(&:display_name).map { |u| [u.display_name, u.id] }] },
+                task.assignee_id),
+              { include_blank: "Whole team" }, class: "border rounded w-full p-2" %>
+        <p class="text-xs text-gray-500 mt-1">Pick someone from the same team you chose.</p>
+      </div>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 mb-6">
+      <div>
+        <%= f.label :priority, class: "block mb-1 font-medium" %>
+        <%= f.select :priority, Task.priorities.keys.map { |p| [p.humanize, p] },
+              {}, class: "border rounded w-full p-2" %>
+      </div>
+      <div>
+        <%= f.label :due_date, class: "block mb-1 font-medium" %>
+        <%= f.date_field :due_date, class: "border rounded w-full p-2" %>
+      </div>
+    </div>
+
+    <%= f.submit(task.new_record? ? "Create task" : "Save changes",
+          class: "bg-blue-600 text-white px-4 py-2 rounded cursor-pointer") %>
+    <%= link_to "Cancel", (task.persisted? ? task : task.project), class: "ml-4 text-gray-600 underline" %>
+  <% end %>
+<% end %>
