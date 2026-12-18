@@ -143,3 +143,30 @@ if Rails.env.development?
 
   puts "Tasks: #{Task.count}"
 end
+
+# Sample documents: development only
+if Rails.env.development?
+  pm = User.find_by!(email: "pm@xaasio.com")
+
+  [
+    ["Cloud Management Portal", "Requirements specification", :requirements, "requirements.txt",
+     "Portal requirements\n- Tenant onboarding\n- Service catalog\n- Role-based access\n"],
+    ["Cloud Management Portal", "Architecture overview", :design, "architecture.txt",
+     "Architecture\nRails app, PostgreSQL, Sidekiq workers.\n"],
+    ["Cloud Management Portal", "Release checklist", :technical, "release-checklist.txt",
+     "1. Run tests\n2. Back up the database\n3. Deploy\n"],
+    ["Customer Demo Environment", "Demo agreement", :contract, "demo-agreement.txt",
+     "Demo environment agreement (sample).\n"]
+  ].each do |project_name, title, category, filename, body|
+    project = Project.find_by(name: project_name)
+    next unless project
+    next if project.documents.exists?(title: title)
+
+    document = project.documents.new(title: title, category: category,
+                                     uploaded_by: pm, description: "Sample document.")
+    document.file.attach(io: StringIO.new(body), filename: filename, content_type: "text/plain")
+    document.save!
+  end
+
+  puts "Documents: #{ProjectDocument.count}"
+end

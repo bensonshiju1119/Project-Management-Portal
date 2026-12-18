@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   has_many :project_teams, dependent: :destroy
   has_many :teams, through: :project_teams
   has_many :tasks, dependent: :destroy
+  has_many :documents, class_name: "ProjectDocument", dependent: :destroy, inverse_of: :project
 
   before_validation { self.name = name.to_s.strip }
 

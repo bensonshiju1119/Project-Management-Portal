@@ -1,0 +1,69 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Project Documents</h1>
+    <p class="text-gray-600">Files for the projects you can access.</p>
+  </div>
+  <% if policy(ProjectDocument.new).new? %>
+    <%= link_to "Upload document", new_project_document_path(project_id: @project_id),
+          class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+  <% end %>
+</div>
+
+<%= form_with url: project_documents_path, method: :get, class: "flex flex-wrap gap-2 text-sm mb-4" do %>
+  <%= search_field_tag :q, @query, placeholder: "Search titles…", class: "border rounded p-1" %>
+  <%= select_tag :category,
+        options_for_select([["All categories", ""]] +
+                           ProjectDocument.categories.keys.map { |c| [c.humanize, c] }, @category),
+        class: "border rounded p-1" %>
+  <%= select_tag :project_id,
+        options_for_select([["All projects", ""]] + @filter_projects.map { |p| [p.name, p.id] }, @project_id),
+        class: "border rounded p-1" %>
+  <%= submit_tag "Filter", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <%= link_to "Clear", project_documents_path, class: "px-2 py-1 text-gray-600 underline" %>
+<% end %>
+
+<% if @documents.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">Document</th>
+          <th class="p-2">Project</th>
+          <th class="p-2">Category</th>
+          <th class="p-2">File</th>
+          <th class="p-2">Uploaded</th>
+          <th class="p-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @documents.each do |document| %>
+          <tr class="border-t">
+            <td class="p-2">
+              <%= link_to document.title, document, class: "text-blue-700 font-medium hover:underline" %>
+              <p class="text-xs text-gray-500"><%= document.file.filename %></p>
+            </td>
+            <td class="p-2"><%= link_to document.project.name, document.project, class: "text-blue-700 hover:underline" %></td>
+            <td class="p-2"><%= category_badge(document.category) %></td>
+            <td class="p-2"><%= file_summary(document) %></td>
+            <td class="p-2">
+              <%= document.uploaded_by&.display_name || "—" %>
+              <p class="text-xs text-gray-500"><%= document.created_at.strftime("%d %b %Y") %></p>
+            </td>
+            <td class="p-2">
+              <%= link_to "Download", download_project_document_path(document),
+                    class: "text-blue-700 underline", data: { turbo: false } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-xs text-gray-500 mt-2">Showing up to 200 of the newest documents.</p>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    No documents found.
+    <% if policy(ProjectDocument.new).new? %>
+      <%= link_to "Upload the first one", new_project_document_path, class: "text-blue-700 underline" %>.
+    <% end %>
+  </div>
+<% end %>

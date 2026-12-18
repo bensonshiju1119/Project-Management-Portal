@@ -106,8 +106,35 @@
     <% end %>
   </section>
 
-  <div class="grid gap-4 md:grid-cols-2 text-sm">
-    <div class="border border-dashed rounded-lg p-4 text-gray-500">Documents<br>coming in Step 13</div>
-    <div class="border border-dashed rounded-lg p-4 text-gray-500">Servers<br>coming in Step 15</div>
-  </div>
+    <section class="bg-white border rounded-lg p-5 mb-6">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="text-lg font-semibold">Documents</h2>
+      <% if policy(ProjectDocument.new(project: @project)).new? %>
+        <%= link_to "Upload", new_project_document_path(project_id: @project.id),
+              class: "bg-blue-600 text-white px-3 py-1 rounded text-sm" %>
+      <% end %>
+    </div>
+
+    <% if @documents.any? %>
+      <ul class="divide-y">
+        <% @documents.each do |document| %>
+          <li class="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>
+              <%= link_to document.title, document, class: "text-blue-700 font-medium hover:underline" %>
+              <%= category_badge(document.category) %>
+              <span class="text-xs text-gray-500">
+                · <%= file_summary(document) %> · <%= document.uploaded_by&.display_name || "unknown" %>
+              </span>
+            </span>
+            <%= link_to "Download", download_project_document_path(document),
+                  class: "text-blue-700 underline", data: { turbo: false } %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-600">No documents yet.</p>
+    <% end %>
+  </section>
+
+  <div class="border border-dashed rounded-lg p-4 text-gray-500 text-sm">Servers<br>coming in Step 15</div>
 </div>

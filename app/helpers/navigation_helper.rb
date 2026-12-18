@@ -23,7 +23,7 @@ module NavigationHelper
       { label: "Dashboard",          path: root_path,       roles: ALL_ROLES },
       { label: "Projects",           path: projects_path,   roles: ALL_ROLES },
       { label: "Deadlines",          path: deadlines_path,  roles: ALL_ROLES, badge: deadline_alert_count },
-      { label: "Project Documents",  path: nil,             roles: ALL_ROLES },
+      { label: "Project Documents",  path: project_documents_path, roles: ALL_ROLES },
       { label: "Team Details",       path: teams_path,      roles: ALL_ROLES },
       { label: "Assignments",        path: tasks_path,      roles: ALL_ROLES },
       { label: "Status",             path: status_path,     roles: ALL_ROLES },

@@ -12,6 +12,8 @@ module Cloudportal
     config.load_defaults 7.0
     config.active_job.queue_adapter = :sidekiq
     config.time_zone = "Kolkata"
+        config.active_storage.queues.analysis = :default
+    config.active_storage.queues.purge    = :default
 
     # Configuration for the application, engines, and railties goes here.
     #

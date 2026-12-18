@@ -15,6 +15,12 @@ Rails.application.routes.draw do
     resources :progress_updates, only: :create
   end
 
+    resources :project_documents, path: "documents" do
+    member do
+      get :download
+    end
+  end
+
   get "status", to: "status#index"
   get "deadlines", to: "deadlines#index"
   resources :audit_logs, only: :index

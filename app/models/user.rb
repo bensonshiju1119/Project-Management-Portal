@@ -10,6 +10,8 @@ class User < ApplicationRecord
                               inverse_of: :created_by, dependent: :nullify
   has_many :assigned_tasks, class_name: "Task", foreign_key: :assignee_id,
                             inverse_of: :assignee, dependent: :nullify
+  has_many :uploaded_documents, class_name: "ProjectDocument", foreign_key: :uploaded_by_id,
+                                inverse_of: :uploaded_by, dependent: :nullify
 
   validate :only_one_super_admin
 
