@@ -21,6 +21,14 @@ Rails.application.routes.draw do
     end
   end
   resources :servers
+    resources :email_logs, path: "emails", only: %i[index show new create] do
+    member do
+      post :resend
+    end
+    collection do
+      post :remind
+    end
+  end
 
   get "status", to: "status#index"
   get "deadlines", to: "deadlines#index"

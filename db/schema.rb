@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_18_001910) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_003748) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -54,6 +54,31 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_001910) do
     t.index ["organization_id", "created_at"], name: "index_audit_logs_on_organization_id_and_created_at"
     t.index ["organization_id"], name: "index_audit_logs_on_organization_id"
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
+  end
+
+  create_table "email_logs", force: :cascade do |t|
+    t.integer "kind", null: false
+    t.integer "status", default: 0, null: false
+    t.string "recipient_email", null: false
+    t.bigint "recipient_id"
+    t.bigint "sent_by_id"
+    t.bigint "project_id"
+    t.bigint "task_id"
+    t.string "subject", null: false
+    t.text "body"
+    t.jsonb "data", default: {}, null: false
+    t.text "error_message"
+    t.string "dedupe_key"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_email_logs_on_created_at"
+    t.index ["dedupe_key", "recipient_email"], name: "index_email_logs_on_dedupe", unique: true, where: "(dedupe_key IS NOT NULL)"
+    t.index ["kind", "status"], name: "index_email_logs_on_kind_and_status"
+    t.index ["project_id"], name: "index_email_logs_on_project_id"
+    t.index ["recipient_id"], name: "index_email_logs_on_recipient_id"
+    t.index ["sent_by_id"], name: "index_email_logs_on_sent_by_id"
+    t.index ["task_id"], name: "index_email_logs_on_task_id"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -214,6 +239,10 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_18_001910) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_logs", "organizations"
   add_foreign_key "audit_logs", "users"
+  add_foreign_key "email_logs", "projects", on_delete: :nullify
+  add_foreign_key "email_logs", "tasks", on_delete: :nullify
+  add_foreign_key "email_logs", "users", column: "recipient_id", on_delete: :nullify
+  add_foreign_key "email_logs", "users", column: "sent_by_id", on_delete: :nullify
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "progress_updates", "tasks"

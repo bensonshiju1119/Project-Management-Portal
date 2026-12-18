@@ -30,7 +30,7 @@ module NavigationHelper
       { label: "Team Progress",      path: team_progress_path,      roles: LEADERSHIP },
       { label: "Team Contributions", path: team_contributions_path, roles: LEADERSHIP },
       { label: "Server Details",     path: servers_path,          roles: ALL_ROLES },
-      { label: "Emails",             path: nil,             roles: MANAGEMENT },
+      { label: "Emails",             path: email_logs_path,       roles: MANAGEMENT },
       { label: "Audit Log",          path: audit_logs_path, roles: %w[super_admin] }
     ].select { |item| item[:roles].include?(current_user.role) }
   end

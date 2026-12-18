@@ -1,0 +1,69 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Emails</h1>
+    <p class="text-gray-600">Every notification the portal sends, with its delivery status.</p>
+  </div>
+  <div class="flex gap-3 items-center">
+    <%= button_to "Send deadline reminders now", remind_email_logs_path, method: :post,
+          class: "border rounded px-4 py-2",
+          form: { data: { turbo_confirm: "Queue reminders for everything due in 3 days, 1 day or today? Each reminder is only sent once." } } %>
+    <%= link_to "Compose email", new_email_log_path, class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+  </div>
+</div>
+
+<div class="grid gap-3 grid-cols-3 mb-6 max-w-lg">
+  <% %w[queued sent failed].each do |status| %>
+    <%= link_to email_logs_path(status: status), class: "bg-white border rounded-lg p-3 hover:shadow" do %>
+      <%= email_status_badge(status) %>
+      <p class="text-2xl font-bold mt-1"><%= @counts.fetch(status, 0) %></p>
+    <% end %>
+  <% end %>
+</div>
+
+<%= form_with url: email_logs_path, method: :get, class: "flex flex-wrap gap-2 text-sm mb-4" do %>
+  <%= search_field_tag :q, @query, placeholder: "Search recipient or subject…", class: "border rounded p-1" %>
+  <%= select_tag :kind, options_for_select([["All types", ""]] + email_kind_options, @kind),
+        class: "border rounded p-1" %>
+  <%= select_tag :status,
+        options_for_select([["All statuses", ""]] + EmailLog.statuses.keys.map { |s| [s.humanize, s] }, @status),
+        class: "border rounded p-1" %>
+  <%= submit_tag "Filter", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <%= link_to "Clear", email_logs_path, class: "px-2 py-1 text-gray-600 underline" %>
+<% end %>
+
+<% if @logs.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">When</th>
+          <th class="p-2">Type</th>
+          <th class="p-2">To</th>
+          <th class="p-2">Subject</th>
+          <th class="p-2">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @logs.each do |log| %>
+          <tr class="border-t">
+            <td class="p-2 whitespace-nowrap"><%= log.created_at.strftime("%d %b, %H:%M") %></td>
+            <td class="p-2"><%= email_kind_badge(log.kind) %></td>
+            <td class="p-2"><%= log.recipient_email %></td>
+            <td class="p-2"><%= link_to log.subject, log, class: "text-blue-700 hover:underline" %></td>
+            <td class="p-2">
+              <%= email_status_badge(log.status) %>
+              <% if log.failed? && log.error_message.present? %>
+                <p class="text-xs text-red-700 mt-1 max-w-xs truncate" title="<%= log.error_message %>"><%= log.error_message %></p>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-xs text-gray-500 mt-2">Showing up to 200 of the newest emails.</p>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    No emails yet. Assign a task or send a message to see one here.
+  </div>
+<% end %>

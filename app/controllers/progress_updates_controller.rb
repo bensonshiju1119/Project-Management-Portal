@@ -19,6 +19,8 @@ class ProgressUpdatesController < ApplicationController
     if new_status != old_status
       audit!("task.status_changed", @task,
              metadata: { title: @task.title, from: old_status, to: new_status })
+      Notifier.task_status_changed(@task, from: old_status, to: new_status,
+                                          actor: current_user, note: update.note)
       redirect_to @task, notice: "Status changed to #{new_status.humanize}."
     else
       audit!("task.progress_added", @task, metadata: { title: @task.title })

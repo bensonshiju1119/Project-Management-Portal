@@ -56,6 +56,10 @@ class ProjectsController < ApplicationController
       changed << "servers" if @project.server_ids.sort != old_server_ids
       audit!("project.updated", @project,
              metadata: { name: @project.name, changed: changed.join(", ") })
+          if @project.saved_change_to_status?
+        Notifier.project_status_changed(@project, from: @project.status_before_last_save,
+                                                  to: @project.status, actor: current_user)
+      end
       redirect_to @project, notice: "Project updated."
     else
       render :edit, status: :unprocessable_entity

@@ -1,0 +1,20 @@
+<%= @heading %>
+
+<%= @intro %>
+<% if @details.any? %>
+
+<% @details.each do |label, value| %>
+<%= label %>: <%= value %>
+<% end %>
+<% end %>
+<% if @note.present? %>
+
+<%= @note %>
+<% end %>
+<% if @link_url %>
+
+<%= @link_text %>: <%= @link_url %>
+<% end %>
+
+--
+XaasIO System Project Management Portal

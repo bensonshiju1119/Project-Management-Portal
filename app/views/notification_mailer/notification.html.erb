@@ -1,0 +1,25 @@
+<h2 style="margin: 0 0 12px;"><%= @heading %></h2>
+<p><%= @intro %></p>
+
+<% if @details.any? %>
+  <table style="border-collapse: collapse; margin: 12px 0;">
+    <% @details.each do |label, value| %>
+      <tr>
+        <td style="padding: 4px 16px 4px 0; color: #6b7280;"><%= label %></td>
+        <td style="padding: 4px 0;"><%= value %></td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>
+
+<% if @note.present? %>
+  <div style="border-left: 3px solid #d1d5db; padding-left: 12px; margin: 12px 0;">
+    <%= simple_format(h(@note)) %>
+  </div>
+<% end %>
+
+<% if @link_url %>
+  <p><%= link_to @link_text, @link_url %></p>
+<% end %>
+
+<p style="color: #6b7280; font-size: 12px; margin-top: 24px;">XaasIO System Project Management Portal</p>

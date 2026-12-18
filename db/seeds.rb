@@ -241,3 +241,27 @@ if Rails.env.development?
 
   puts "Servers: #{Server.count}, links: #{ProjectServer.count}"
 end
+
+# Tasks that fall inside the reminder windows: development only
+if Rails.env.development?
+  pm      = User.find_by!(email: "pm@xaasio.com")
+  project = Project.find_by(name: "Cloud Management Portal")
+
+  if project
+    [
+      ["Update runbook",         "Cloud Management Platform", "dev.cmp@xaasio.com", 3],
+      ["Prepare release notes",  "Frontend Development",      nil,                  1]
+    ].each do |title, team_name, email, due|
+      Task.find_or_create_by!(project: project, title: title) do |task|
+        task.team       = Team.find_by!(name: team_name)
+        task.assignee   = email && User.find_by!(email: email)
+        task.priority   = :medium
+        task.status     = :not_started
+        task.due_date   = Date.current + due
+        task.created_by = pm
+      end
+    end
+  end
+
+  puts "Tasks: #{Task.count}"
+end

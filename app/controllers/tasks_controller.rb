@@ -41,6 +41,7 @@ class TasksController < ApplicationController
 
     if @task.save
       audit!("task.created", @task, metadata: audit_data(@task))
+            Notifier.task_assigned(@task, actor: current_user)
       redirect_to @task, notice: "Task created."
     else
       load_options(@project)
@@ -62,6 +63,9 @@ class TasksController < ApplicationController
     if @task.save
       audit!("task.updated", @task,
              metadata: audit_data(@task).merge(changed: changed.join(", ")))
+            if @task.saved_change_to_assignee_id? || @task.saved_change_to_team_id?
+        Notifier.task_assigned(@task, actor: current_user)
+      end
       redirect_to @task, notice: "Task updated."
     else
       load_options(@task.project)
