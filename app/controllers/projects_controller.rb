@@ -1,6 +1,6 @@
 class ProjectsController < ApplicationController
   before_action :set_project,  only: %i[show edit update archive unarchive]
-  before_action :load_teams,   only: %i[new create edit update]
+  before_action :load_options, only: %i[new create edit update]
 
   def index
     @filter = params[:filter] == "archived" ? "archived" : "active"
@@ -19,6 +19,7 @@ class ProjectsController < ApplicationController
     @documents = policy_scope(ProjectDocument).where(project_id: @project.id)
                                               .includes(:uploaded_by).with_attached_file
                                               .order(created_at: :desc)
+    @servers = @project.servers.order(:environment, :name)
   end
 
   def new
@@ -33,7 +34,9 @@ class ProjectsController < ApplicationController
 
     if @project.save
       audit!("project.created", @project,
-             metadata: { name: @project.name, teams: @project.teams.map(&:name).sort.join(", ") })
+             metadata: { name: @project.name,
+                         teams: @project.teams.map(&:name).sort.join(", "),
+                         servers: @project.servers.map(&:name).sort.join(", ") })
       redirect_to @project, notice: "Project created."
     else
       render :new, status: :unprocessable_entity
@@ -44,11 +47,13 @@ class ProjectsController < ApplicationController
   end
 
   def update
-    old_team_ids = @project.team_ids.sort
+    old_team_ids   = @project.team_ids.sort
+    old_server_ids = @project.server_ids.sort
 
     if @project.update(project_params)
       changed = @project.saved_changes.keys - %w[updated_at]
-      changed << "teams" if @project.team_ids.sort != old_team_ids
+      changed << "teams"   if @project.team_ids.sort   != old_team_ids
+      changed << "servers" if @project.server_ids.sort != old_server_ids
       audit!("project.updated", @project,
              metadata: { name: @project.name, changed: changed.join(", ") })
       redirect_to @project, notice: "Project updated."
@@ -76,12 +81,13 @@ class ProjectsController < ApplicationController
     authorize @project
   end
 
-  def load_teams
-    @teams_tree = Team.top_level.includes(:children).order(:name)
+  def load_options
+    @teams_tree     = Team.top_level.includes(:children).order(:name)
+    @server_options = Server.order(:environment, :name)
   end
 
   def project_params
     params.require(:project).permit(:name, :description, :start_date, :due_date,
-                                    :status, team_ids: [])
+                                    :status, team_ids: [], server_ids: [])
   end
 end

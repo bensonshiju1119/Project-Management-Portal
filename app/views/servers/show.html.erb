@@ -1,0 +1,59 @@
+<div class="max-w-3xl">
+  <p class="text-sm text-gray-500 mb-1">
+    <%= link_to "Server Details", servers_path, class: "text-blue-700" %> /
+  </p>
+
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold"><%= @server.name %></h1>
+      <div class="mt-2 flex gap-2 items-center">
+        <%= environment_badge(@server.environment) %>
+        <%= server_status_badge(@server.status) %>
+      </div>
+    </div>
+
+    <div class="flex gap-3 items-center">
+      <% if policy(@server).edit? %>
+        <%= link_to "Edit", edit_server_path(@server), class: "border rounded px-4 py-2" %>
+      <% end %>
+      <% if policy(@server).destroy? %>
+        <%= button_to "Delete", server_path(@server), method: :delete, class: "text-red-600 underline",
+              form: { data: { turbo_confirm: "Delete this server? It will be unlinked from #{pluralize(@server.project_servers.size, 'project')}." } } %>
+      <% end %>
+    </div>
+  </div>
+
+  <section class="bg-white border rounded-lg p-5 mb-6">
+    <dl class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+      <div><dt class="text-gray-500">Type</dt><dd><%= kind_label(@server.kind) %></dd></div>
+      <div><dt class="text-gray-500">Environment</dt><dd><%= environment_label(@server.environment) %></dd></div>
+      <div><dt class="text-gray-500">Status</dt><dd><%= @server.status.humanize %></dd></div>
+      <div><dt class="text-gray-500">Hostname</dt><dd class="break-all"><%= @server.hostname || "—" %></dd></div>
+      <div><dt class="text-gray-500">IP address</dt><dd><%= @server.ip_address || "—" %></dd></div>
+      <div><dt class="text-gray-500">Added</dt><dd><%= @server.created_at.strftime("%d %b %Y") %></dd></div>
+    </dl>
+
+    <% if @server.notes.present? %>
+      <p class="mt-4 text-sm text-gray-700 whitespace-pre-line"><%= @server.notes %></p>
+    <% end %>
+  </section>
+
+  <section class="bg-white border rounded-lg p-5">
+    <h2 class="text-lg font-semibold mb-2">Projects on this server</h2>
+    <% if @projects.any? %>
+      <ul class="divide-y">
+        <% @projects.each do |project| %>
+          <li class="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <%= link_to project.name, project, class: "text-blue-700 hover:underline" %>
+            <span class="flex items-center gap-3">
+              <%= status_badge(project.status) %>
+              <% if project.archived? %><span class="text-xs bg-gray-200 rounded px-2 py-0.5">Archived</span><% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-600">No projects use this server yet.</p>
+    <% end %>
+  </section>
+</div>

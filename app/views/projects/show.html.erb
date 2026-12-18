@@ -136,5 +136,27 @@
     <% end %>
   </section>
 
-  <div class="border border-dashed rounded-lg p-4 text-gray-500 text-sm">Servers<br>coming in Step 15</div>
+    <section class="bg-white border rounded-lg p-5 mb-6">
+    <div class="flex justify-between items-center mb-3">
+      <h2 class="text-lg font-semibold">Servers</h2>
+      <%= link_to "All servers", servers_path, class: "text-sm text-blue-700" %>
+    </div>
+
+    <% if @servers.any? %>
+      <ul class="divide-y">
+        <% @servers.each do |server| %>
+          <li class="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>
+              <%= link_to server.name, server, class: "text-blue-700 font-medium hover:underline" %>
+              <%= environment_badge(server.environment) %>
+              <span class="text-xs text-gray-500">· <%= server.address_label %></span>
+            </span>
+            <%= server_status_badge(server.status) %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-600">No servers linked to this project yet.</p>
+    <% end %>
+  </section>
 </div>

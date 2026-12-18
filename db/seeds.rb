@@ -201,3 +201,43 @@ if Rails.env.development?
 
   puts "Tasks: #{Task.count}"
 end
+
+# Sample servers and project links: development only
+if Rails.env.development?
+  servers = {}
+
+  [
+    ["dev-app-01",   :virtual_machine, :development, "dev-app-01.xaasio.example",   "10.10.1.11",    :online,      "Developer sandbox."],
+    ["stg-app-01",   :virtual_machine, :staging,     "stg-app-01.xaasio.example",   "10.10.2.11",    :online,      "Pre-release testing."],
+    ["prod-app-01",  :virtual_machine, :production,  "prod-app-01.xaasio.example",  "203.0.113.10",  :online,      "Main application server."],
+    ["prod-db-01",   :physical,        :production,  "prod-db-01.xaasio.example",   "203.0.113.20",  :online,      "Primary database."],
+    ["lake-node-01", :physical,        :production,  "lake-node-01.xaasio.example", "203.0.113.31",  :maintenance, "Storage node, disk replacement planned."],
+    ["demo-vm-01",   :cloud_instance,  :staging,     nil,                           "198.51.100.7",  :offline,     "Customer demo instance."]
+  ].each do |name, kind, environment, hostname, ip, status, notes|
+    servers[name] = Server.find_or_create_by!(name: name) do |server|
+      server.kind        = kind
+      server.environment = environment
+      server.hostname    = hostname
+      server.ip_address  = ip
+      server.status      = status
+      server.notes       = notes
+    end
+  end
+
+  {
+    "Cloud Management Portal"   => %w[dev-app-01 stg-app-01 prod-app-01],
+    "AI Data Lake Migration"    => %w[lake-node-01 prod-db-01],
+    "Customer Demo Environment" => %w[demo-vm-01],
+    "Legacy Cleanup"            => %w[prod-app-01]
+  }.each do |project_name, server_names|
+    project = Project.find_by(name: project_name)
+    next unless project
+
+    server_names.each do |server_name|
+      server = servers.fetch(server_name)
+      project.servers << server unless project.servers.include?(server)
+    end
+  end
+
+  puts "Servers: #{Server.count}, links: #{ProjectServer.count}"
+end

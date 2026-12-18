@@ -57,6 +57,24 @@
   </fieldset>
 
   <%= f.submit(project.new_record? ? "Create project" : "Save changes",
+    <fieldset class="mb-6">
+    <legend class="mb-2 font-medium">Servers</legend>
+    <%= hidden_field_tag "project[server_ids][]", "" %>
+    <% if @server_options.any? %>
+      <div class="grid gap-2 md:grid-cols-2">
+        <% @server_options.each do |server| %>
+          <label class="flex items-center gap-2 text-sm">
+            <%= check_box_tag "project[server_ids][]", server.id,
+                  project.server_ids.include?(server.id), id: "server_#{server.id}" %>
+            <%= server.name %>
+            <%= environment_badge(server.environment) %>
+          </label>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-gray-600">No servers have been added yet.</p>
+    <% end %>
+  </fieldset>
         class: "bg-blue-600 text-white px-4 py-2 rounded cursor-pointer") %>
   <%= link_to "Cancel", (project.persisted? ? project : projects_path), class: "ml-4 text-gray-600 underline" %>
 <% end %>

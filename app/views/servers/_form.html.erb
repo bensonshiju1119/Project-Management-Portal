@@ -1,0 +1,53 @@
+<%= form_with model: server do |f| %>
+  <% if server.errors.any? %>
+    <ul class="bg-red-100 text-red-800 p-3 mb-4 rounded">
+      <% server.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="mb-4">
+    <%= f.label :name, class: "block mb-1 font-medium" %>
+    <%= f.text_field :name, placeholder: "prod-app-01", class: "border rounded w-full p-2" %>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3 mb-4">
+    <div>
+      <%= f.label :kind, "Type", class: "block mb-1 font-medium" %>
+      <%= f.select :kind, kind_options, {}, class: "border rounded w-full p-2" %>
+    </div>
+    <div>
+      <%= f.label :environment, class: "block mb-1 font-medium" %>
+      <%= f.select :environment, environment_options, {}, class: "border rounded w-full p-2" %>
+    </div>
+    <div>
+      <%= f.label :status, class: "block mb-1 font-medium" %>
+      <%= f.select :status, server_status_options, {}, class: "border rounded w-full p-2" %>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2 mb-4">
+    <div>
+      <%= f.label :hostname, class: "block mb-1 font-medium" %>
+      <%= f.text_field :hostname, placeholder: "prod-app-01.example.com", class: "border rounded w-full p-2" %>
+    </div>
+    <div>
+      <%= f.label :ip_address, "IP address", class: "block mb-1 font-medium" %>
+      <%= f.text_field :ip_address, placeholder: "203.0.113.10", class: "border rounded w-full p-2" %>
+    </div>
+  </div>
+  <p class="text-xs text-gray-500 -mt-2 mb-4">Enter a hostname, an IP address, or both.</p>
+
+  <div class="mb-6">
+    <%= f.label :notes, class: "block mb-1 font-medium" %>
+    <%= f.text_area :notes, rows: 3, class: "border rounded w-full p-2" %>
+    <p class="text-xs text-red-700 mt-1">
+      Everyone who can see this server can read the notes. Never type passwords, keys or tokens here.
+    </p>
+  </div>
+
+  <%= f.submit(server.new_record? ? "Add server" : "Save changes",
+        class: "bg-blue-600 text-white px-4 py-2 rounded cursor-pointer") %>
+  <%= link_to "Cancel", (server.persisted? ? server : servers_path), class: "ml-4 text-gray-600 underline" %>
+<% end %>

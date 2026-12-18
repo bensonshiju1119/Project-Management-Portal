@@ -1,30 +1,53 @@
+require "ipaddr"
+
 class Server < ApplicationRecord
-  REGIONS = %w[us-east eu-west ap-south].freeze
-  SIZES = {
-    "small"  => "1 vCPU / 2 GB",
-    "medium" => "2 vCPU / 4 GB",
-    "large"  => "4 vCPU / 8 GB"
-  }.freeze
-  TRANSITIONAL = %w[pending provisioning starting stopping].freeze
+  HOSTNAME_FORMAT = /\A(?=.{1,253}\z)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\z/
 
-  belongs_to :project
+  enum :kind,        { physical: 0, virtual_machine: 1, cloud_instance: 2 }
+  enum :environment, { development: 0, staging: 1, production: 2 }
+  enum :status,      { online: 0, offline: 1, maintenance: 2 }
 
-  enum :status, {
-    stopped: 0, running: 1, pending: 2,
-    provisioning: 3, starting: 4, stopping: 5, failed: 6
-  }
+  has_many :project_servers, dependent: :destroy
+  has_many :projects, through: :project_servers
 
-  validates :name, presence: true, length: { maximum: 60 },
-                   format: { with: /\A[a-z0-9-]+\z/,
-                             message: "may only contain lowercase letters, numbers and hyphens" },
-                   uniqueness: { scope: :project_id }
-  validates :region, inclusion: { in: REGIONS }
-  validates :size,   inclusion: { in: SIZES.keys }
+  before_validation :normalize_fields
 
-  broadcasts_refreshes
-  broadcasts_refreshes_to :project
+  validates :name, presence: true, length: { maximum: 80 },
+                   uniqueness: { case_sensitive: false }
+  validates :hostname, length: { maximum: 253 },
+                       format: { with: HOSTNAME_FORMAT,
+                                 message: "may only contain letters, numbers, dots and hyphens" },
+                       uniqueness: { case_sensitive: false },
+                       allow_nil: true
+  validates :notes, length: { maximum: 2000 }
+  validate :ip_address_is_valid
+  validate :hostname_or_ip_present
 
-  def transitioning? = TRANSITIONAL.include?(status)
-  def can_start?     = stopped?
-  def can_stop?      = running?
+  def address_label
+    [hostname, ip_address].compact.join(" · ").presence || "No address"
+  end
+
+  private
+
+  # Blank form fields become nil, so "no hostname" never counts as a duplicate
+  def normalize_fields
+    self.name       = name.to_s.strip
+    self.hostname   = hostname.to_s.strip.downcase.presence
+    self.ip_address = ip_address.to_s.strip.downcase.presence
+  end
+
+  def ip_address_is_valid
+    return if ip_address.blank?
+
+    IPAddr.new(ip_address)
+    errors.add(:ip_address, "must be a single address, not a range") if ip_address.include?("/")
+  rescue IPAddr::Error
+    errors.add(:ip_address, "is not a valid IPv4 or IPv6 address")
+  end
+
+  def hostname_or_ip_present
+    return if hostname.present? || ip_address.present?
+
+    errors.add(:base, "Enter a hostname, an IP address, or both")
+  end
 end

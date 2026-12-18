@@ -1,0 +1,66 @@
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Server Details</h1>
+    <p class="text-gray-600">Servers and the projects running on them.</p>
+  </div>
+  <% if policy(Server.new).new? %>
+    <%= link_to "Add server", new_server_path, class: "bg-blue-600 text-white px-4 py-2 rounded" %>
+  <% end %>
+</div>
+
+<%= form_with url: servers_path, method: :get, class: "flex flex-wrap gap-2 text-sm mb-4" do %>
+  <%= search_field_tag :q, @query, placeholder: "Search name, hostname or IP…", class: "border rounded p-1" %>
+  <%= select_tag :environment,
+        options_for_select([["All environments", ""]] + environment_options, @environment),
+        class: "border rounded p-1" %>
+  <%= select_tag :status,
+        options_for_select([["All statuses", ""]] + server_status_options, @status),
+        class: "border rounded p-1" %>
+  <%= submit_tag "Filter", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <%= link_to "Clear", servers_path, class: "px-2 py-1 text-gray-600 underline" %>
+<% end %>
+
+<% if @servers.any? %>
+  <div class="overflow-x-auto">
+    <table class="w-full bg-white border text-sm">
+      <thead class="bg-gray-100 text-left">
+        <tr>
+          <th class="p-2">Server</th>
+          <th class="p-2">Environment</th>
+          <th class="p-2">Status</th>
+          <th class="p-2">Hostname / IP</th>
+          <th class="p-2">Projects</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @servers.each do |server| %>
+          <% shown = server.projects.filter_map { |project| @visible_projects[project.id] } %>
+          <tr class="border-t">
+            <td class="p-2">
+              <%= link_to server.name, server, class: "text-blue-700 font-medium hover:underline" %>
+              <p class="text-xs text-gray-500"><%= kind_label(server.kind) %></p>
+            </td>
+            <td class="p-2"><%= environment_badge(server.environment) %></td>
+            <td class="p-2"><%= server_status_badge(server.status) %></td>
+            <td class="p-2"><%= server.address_label %></td>
+            <td class="p-2">
+              <% if shown.any? %>
+                <%= safe_join(shown.sort_by(&:name).map { |project|
+                      link_to(project.name, project, class: "text-blue-700 hover:underline") }, ", ") %>
+              <% else %>
+                <span class="text-gray-400">None</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    No servers to show.
+    <% if policy(Server.new).new? %>
+      <%= link_to "Add the first server", new_server_path, class: "text-blue-700 underline" %>.
+    <% end %>
+  </div>
+<% end %>

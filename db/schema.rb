@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_12_17_232211) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_001910) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -101,6 +101,16 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_232211) do
     t.index ["uploaded_by_id"], name: "index_project_documents_on_uploaded_by_id"
   end
 
+  create_table "project_servers", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "server_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "server_id"], name: "index_project_servers_on_project_id_and_server_id", unique: true
+    t.index ["project_id"], name: "index_project_servers_on_project_id"
+    t.index ["server_id"], name: "index_project_servers_on_server_id"
+  end
+
   create_table "project_teams", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "team_id", null: false
@@ -128,15 +138,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_232211) do
   end
 
   create_table "servers", force: :cascade do |t|
-    t.bigint "project_id", null: false
     t.string "name", null: false
-    t.string "region", null: false
-    t.string "size", null: false
-    t.integer "status", default: 2, null: false
+    t.integer "kind", default: 1, null: false
+    t.integer "environment", default: 0, null: false
+    t.string "hostname"
+    t.string "ip_address"
+    t.integer "status", default: 0, null: false
+    t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["project_id", "name"], name: "index_servers_on_project_id_and_name", unique: true
-    t.index ["project_id"], name: "index_servers_on_project_id"
+    t.index "lower((hostname)::text)", name: "index_servers_on_lower_hostname", unique: true, where: "(hostname IS NOT NULL)"
+    t.index "lower((name)::text)", name: "index_servers_on_lower_name", unique: true
+    t.index ["environment"], name: "index_servers_on_environment"
+    t.index ["status"], name: "index_servers_on_status"
   end
 
   create_table "tasks", force: :cascade do |t|
@@ -206,10 +220,11 @@ ActiveRecord::Schema[7.0].define(version: 2026_12_17_232211) do
   add_foreign_key "progress_updates", "users"
   add_foreign_key "project_documents", "projects"
   add_foreign_key "project_documents", "users", column: "uploaded_by_id"
+  add_foreign_key "project_servers", "projects"
+  add_foreign_key "project_servers", "servers"
   add_foreign_key "project_teams", "projects"
   add_foreign_key "project_teams", "teams"
   add_foreign_key "projects", "users", column: "created_by_id"
-  add_foreign_key "servers", "projects"
   add_foreign_key "tasks", "projects"
   add_foreign_key "tasks", "teams"
   add_foreign_key "tasks", "users", column: "assignee_id"
