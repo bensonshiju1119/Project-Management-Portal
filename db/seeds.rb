@@ -170,3 +170,34 @@ if Rails.env.development?
 
   puts "Documents: #{ProjectDocument.count}"
 end
+
+# More sample tasks so progress and contribution charts have data: development only
+if Rails.env.development?
+  pm = User.find_by!(email: "pm@xaasio.com")
+
+  # [project, title, team, assignee email, status, due in days]
+  [
+    ["Cloud Management Portal", "Build navigation bar",        "Frontend Development",      "dev.frontend@xaasio.com", :completed,   -12],
+    ["Cloud Management Portal", "Create login page",           "Frontend Development",      "dev.frontend@xaasio.com", :completed,    -8],
+    ["Cloud Management Portal", "Style dashboard cards",       "Frontend Development",      "dev.frontend@xaasio.com", :completed,    -4],
+    ["Cloud Management Portal", "Responsive layout",           "Frontend Development",      "dev.frontend@xaasio.com", :in_progress,  10],
+    ["Cloud Management Portal", "Database schema design",      "Cloud Management Platform", "dev.cmp@xaasio.com",      :completed,   -20],
+    ["AI Data Lake Migration",  "Set up storage buckets",      "AI-Lake",                   "dev.ailake@xaasio.com",   :completed,    -5],
+    ["AI Data Lake Migration",  "Define retention policy",     "Production Team",           "dev.production@xaasio.com", :in_progress, 12],
+    ["Customer Demo Environment", "Book demo room",            "Presales Team",             "dev.presales@xaasio.com", :completed,    -9]
+  ].each do |project_name, title, team_name, email, status, due|
+    project = Project.find_by(name: project_name)
+    next unless project
+
+    Task.find_or_create_by!(project: project, title: title) do |task|
+      task.team       = Team.find_by!(name: team_name)
+      task.assignee   = User.find_by!(email: email)
+      task.priority   = :medium
+      task.status     = status
+      task.due_date   = Date.current + due
+      task.created_by = pm
+    end
+  end
+
+  puts "Tasks: #{Task.count}"
+end

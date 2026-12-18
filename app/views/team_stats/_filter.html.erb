@@ -1,0 +1,7 @@
+<%= form_with url: path, method: :get, class: "flex flex-wrap gap-2 text-sm mb-4" do %>
+  <%= select_tag :project_id,
+        options_for_select([["All projects", ""]] + options.map { |p| [p.name, p.id] }, selected),
+        class: "border rounded p-1" %>
+  <%= submit_tag "Show", name: nil, class: "border rounded px-3 cursor-pointer" %>
+  <%= link_to "Clear", path, class: "px-2 py-1 text-gray-600 underline" %>
+<% end %>

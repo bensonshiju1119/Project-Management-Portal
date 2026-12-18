@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-4 text-xs text-gray-600 mb-6">
+  <% TeamStatsHelper::SEGMENTS.each do |_key, label, color| %>
+    <span class="flex items-center gap-1">
+      <span class="inline-block w-3 h-3 rounded" style="background-color: <%= color %>"></span>
+      <%= label %>
+    </span>
+  <% end %>
+</div>

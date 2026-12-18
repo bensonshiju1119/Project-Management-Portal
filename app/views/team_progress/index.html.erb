@@ -1,0 +1,62 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-bold">Team Progress</h1>
+  <p class="text-gray-600">
+    How far each team has progressed on every project it is part of.
+    <% unless current_user.manager? %>
+      You see your own teams. The "Whole project" bar covers every team.
+    <% end %>
+  </p>
+</div>
+
+<%= render "team_stats/filter", path: team_progress_path, options: @project_options, selected: @project_id %>
+<%= render "team_stats/legend" %>
+
+<% if @blocks.any? %>
+  <% @blocks.each do |block| %>
+    <section class="bg-white border rounded-lg p-5 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <%= link_to block.project.name, block.project,
+                class: "text-lg font-semibold text-blue-700 hover:underline" %>
+          <span class="ml-2"><%= status_badge(block.project.status) %></span>
+        </div>
+        <div class="text-sm text-gray-600">Deadline: <%= deadline_label(block.project) %></div>
+      </div>
+
+      <div class="flex justify-between text-sm mb-1">
+        <span class="font-medium">Whole project</span>
+        <span class="text-gray-700">
+          <%= block.totals.completed %>/<%= block.totals.total %> done · <%= block.totals.progress %>%
+        </span>
+      </div>
+      <div class="mb-5"><%= stacked_bar(block.totals) %></div>
+
+      <% if block.rows.any? %>
+        <div class="space-y-3 border-t pt-4">
+          <% block.rows.each do |row| %>
+            <div class="grid gap-2 md:grid-cols-12 md:items-center text-sm">
+              <div class="md:col-span-3">
+                <%= link_to row.team.full_name, row.team, class: "text-blue-700 hover:underline" %>
+              </div>
+              <div class="md:col-span-6"><%= stacked_bar(row.counts) %></div>
+              <div class="md:col-span-3 text-gray-700">
+                <%= row.counts.completed %>/<%= row.counts.total %> done · <%= row.counts.progress %>%
+                <% if row.counts.overdue.positive? %>
+                  <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-xs">
+                    <%= row.counts.overdue %> overdue
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-gray-600 border-t pt-4">No teams to show for this project.</p>
+      <% end %>
+    </section>
+  <% end %>
+<% else %>
+  <div class="bg-white border rounded-lg p-8 text-center text-gray-600">
+    There are no active projects to report on yet.
+  </div>
+<% end %>

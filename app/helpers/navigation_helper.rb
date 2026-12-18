@@ -27,8 +27,8 @@ module NavigationHelper
       { label: "Team Details",       path: teams_path,      roles: ALL_ROLES },
       { label: "Assignments",        path: tasks_path,      roles: ALL_ROLES },
       { label: "Status",             path: status_path,     roles: ALL_ROLES },
-      { label: "Team Progress",      path: nil,             roles: LEADERSHIP },
-      { label: "Team Contributions", path: nil,             roles: LEADERSHIP },
+      { label: "Team Progress",      path: team_progress_path,      roles: LEADERSHIP },
+      { label: "Team Contributions", path: team_contributions_path, roles: LEADERSHIP },
       { label: "Server Details",     path: nil,             roles: ALL_ROLES },
       { label: "Emails",             path: nil,             roles: MANAGEMENT },
       { label: "Audit Log",          path: audit_logs_path, roles: %w[super_admin] }

@@ -23,6 +23,8 @@ Rails.application.routes.draw do
 
   get "status", to: "status#index"
   get "deadlines", to: "deadlines#index"
+  get "team_progress",      to: "team_progress#index"
+  get "team_contributions", to: "team_contributions#index"
   resources :audit_logs, only: :index
 
   root "dashboard#index"
